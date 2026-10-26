@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="JetBot">
+  <webots>
+    <plugin type="jetbot_slam.jetbot_driver.JetBotDriver" />
+  </webots>
+</robot>
