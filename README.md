@@ -4,7 +4,16 @@
 
 Người dùng quan sát bản đồ, chọn đích trên RViz, để robot tìm đường và tránh vật cản; đồng thời xem kết quả nhận diện từ camera. Repository tập hợp source mô phỏng và tài nguyên để tiếp tục triển khai trên JetBot thật trong phòng học.
 
-> **Trạng thái ngày 26/10/2026:** nhóm đã thử demo Webots. JetBot thật đã SSH và đọc LiDAR; odometry thật, bản đồ SLAM phòng thật và demo tích hợp thực tế chưa được xác nhận đầy đủ. Đây chưa phải bộ cài chạy ngay cho mọi JetBot.
+> **Trạng thái giữa kỳ ([ngày nộp báo cáo]):** nhóm đã chạy toàn bộ pipeline trong Webots (SLAM, AMCL + Nav2, YOLO). JetBot thật đã SSH và đọc LiDAR; odometry thật, bản đồ SLAM phòng thật và demo tích hợp thực tế chưa được xác nhận đầy đủ. Đây chưa phải bộ cài chạy ngay cho mọi JetBot.
+>
+> Phiên bản dùng cho báo cáo giữa kỳ được gắn tag [`giua-ky`](https://github.com/ThanhTrucT/jetbot-slam-navigation/tree/giua-ky).
+
+| Tài liệu | Liên kết |
+|---|---|
+| Báo cáo giữa kỳ (PDF) | [`docs/bao_cao_giua_ky.pdf`](docs/bao_cao_giua_ky.pdf) |
+| Bàn giao JetBot thật | [`docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf`](docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf) |
+| Video demo | [Bổ sung link YouTube/Drive] |
+| Ảnh minh chứng | [`docs/images/`](docs/images/) |
 
 ## Mục lục
 
@@ -93,6 +102,13 @@ Driver hiện tại lấy vị trí và hướng từ **Webots Supervisor**, quy
 ```text
 .
 ├── README.md
+├── requirements.txt          # thư viện Python cho YOLO
+├── compat/                   # bản vá chọn IP Windows cho WSL2 (nếu dùng)
+├── docs/
+│   ├── bao_cao_giua_ky.pdf
+│   ├── Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf
+│   └── images/               # ảnh RViz, Webots, YOLO, LiDAR thật
+├── real_robot/               # lệnh/launch cho JetBot thật (LiDAR, motor)
 ├── config/
 │   ├── jetbot_nav2.yaml
 │   └── jetbot_nav2.rviz
@@ -132,9 +148,15 @@ Driver hiện tại lấy vị trí và hướng từ **Webots Supervisor**, quy
 | `config/jetbot_nav2.yaml` | Tham số AMCL, planner, controller, costmap và Nav2 |
 | `tools/prepare_jetbot_nav2.py` | Tạo cấu hình mô phỏng; không cần chạy lại nếu đã có cấu hình bàn giao |
 | `maps/jetbot_room_pose_test.*` | Bản đồ mô phỏng sử dụng trong hướng dẫn |
-| `src/jetbot_slam/maps/` | Bản đồ đi kèm package, không mặc định là bản mới nhất |
+| `src/jetbot_slam/maps/` | Bản đồ cũ đi kèm package (`jetbot_room`), **không** phải bản dùng trong hướng dẫn |
+| `jetbot_slam/jetbot_driver.py` | Plugin Webots: nhận `/cmd_vel`, điều khiển hai bánh, phát `/odom` và TF `odom → base_link` từ **pose Supervisor của Webots** |
+| `tools/jetbot_yolo_ros.py` | Node YOLO đọc ảnh camera, phát ảnh có nhãn và JSON |
+| `tools/jetbot_obstacle_avoidance_ros.py` | Né vật cản phản xạ theo LiDAR, không cần bản đồ |
+| `requirements.txt` | Phiên bản thư viện Python đã chạy được cho YOLO |
+| `compat/` | Bản vá kết nối WSL2–Webots (xem mục 5) |
+| `real_robot/` | Lệnh và cấu hình đã chạy trên JetBot thật |
 
-Bổ sung PDF `Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf` vào `docs/` nếu chưa upload. Không đưa `build/`, `install/`, `log/`, `__pycache__/`, môi trường Python, file `.bak`, mật khẩu hoặc khóa SSH vào repo.
+Không đưa `build/`, `install/`, `log/`, `__pycache__/`, môi trường Python, file `.bak`, mật khẩu hoặc khóa SSH vào repo.
 
 ## 4. Chuẩn bị môi trường
 
@@ -154,12 +176,12 @@ Bổ sung PDF `Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf` vào `docs/` nếu chư
 
 ### 4.1. Tải source
 
-Chọn **Code → HTTPS** trên GitHub, thay `URL_REPO_CUA_NHOM` bằng URL thật:
-
 ```bash
-git clone URL_REPO_CUA_NHOM ~/jetbot_slam_ws
+git clone https://github.com/ThanhTrucT/jetbot-slam-navigation.git ~/jetbot_slam_ws
 cd ~/jetbot_slam_ws
 ```
+
+Muốn lấy đúng phiên bản dùng trong báo cáo giữa kỳ: `git checkout giua-ky`.
 
 Nếu workspace này đã tồn tại, không clone đè; dùng đường dẫn khác và sửa các lệnh tương ứng. Repo Private yêu cầu tài khoản có quyền truy cập.
 
@@ -240,9 +262,9 @@ ros2 topic info /JetBot/camera/image_color
 
 ### Lưu ý WSL của máy ban đầu
 
-Máy ban đầu từng bị driver chọn nhầm IP Windows. Nhóm đã dùng bản vá trong `~/jetbot_slam_ws/compat`; **bản vá này không nằm trong gói bàn giao hiện tại**.
+Máy ban đầu từng bị driver chọn nhầm IP Windows. Bản vá nằm trong thư mục `compat/` của repo.
 
-Chỉ trên máy đã có bản vá phù hợp, nạp trước khi launch:
+Nếu gặp lỗi kết nối, nạp bản vá trước khi launch:
 
 ```bash
 export PYTHONPATH="$HOME/jetbot_slam_ws/compat${PYTHONPATH:+:$PYTHONPATH}"
@@ -371,12 +393,12 @@ YOLO có thể chạy cùng Nav2 hoặc điều khiển tay vì node này **khô
 python3 -m venv --system-site-packages ~/jetbot_yolo_env
 source ~/jetbot_yolo_env/bin/activate
 python -m pip install --upgrade pip
-python -m pip install "numpy<2" "opencv-python<4.12" ultralytics
+python -m pip install -r ~/jetbot_slam_ws/requirements.txt
 source /opt/ros/humble/setup.bash
 python -c "import rclpy, cv2, cv_bridge; from ultralytics import YOLO; print('OK')"
 ```
 
-Đây là hướng dẫn khởi tạo, chưa phải bộ phiên bản khóa và kiểm thử trên mọi máy. Sau khi chạy ổn, ghi lại `python -m pip freeze`. Nếu lỗi ABI, kiểm tra NumPy/OpenCV/cv_bridge trong môi trường riêng này.
+`requirements.txt` ghi phiên bản đã chạy được trên máy của nhóm. Nếu lỗi ABI, kiểm tra NumPy/OpenCV/cv_bridge trong môi trường riêng này.
 
 **Không dùng nguyên bộ cài PyTorch desktop cho Jetson.** Jetson cần thư viện tương thích kiến trúc ARM và JetPack.
 
@@ -489,7 +511,7 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 Thay `/odom` nếu tên topic khác. Có topic chưa đủ; phải biết nguồn dữ liệu. Tích phân lệnh chạy bánh có thể báo robot di chuyển ngay cả khi bánh trượt hoặc bị kẹt.
 
-Đọc PDF **Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf** trong `docs/` sau khi nhóm bổ sung.
+Chi tiết phần cứng và các bước đã làm trên JetBot thật: xem [`docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf`](docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf) và thư mục [`real_robot/`](real_robot/).
 
 ### Phần chưa hoàn thiện
 
@@ -553,12 +575,14 @@ Chưa có báo cáo số liệu tổng hợp kèm bản source này; bổ sung s
 
 ## 13. Thành viên và tham khảo
 
-| Thành viên | Đầu mối phụ trách |
-|---|---|
-| MINH THƯ | Phần cứng, kết nối, cảm biến và thử JetBot thật |
-| ĐỨC DANH | SLAM, odometry, TF và bản đồ |
-| THANH TRÚC | Điều hướng, tránh vật cản, Nav2 và tích hợp mô phỏng |
-| NHƯ THÚY | Camera, YOLO và đánh giá nhận diện |
+Môn học: **CS532.R11 — Thị giác máy tính trong tương tác người–máy**, Khoa Khoa học Máy tính, Trường ĐH Công nghệ Thông tin – ĐHQG-HCM. Giảng viên hướng dẫn: **Nguyễn Ngọc Thừa**.
+
+| MSSV | Thành viên | Đầu mối phụ trách |
+|---|---|---|
+| 24521725 | Đoàn Nguyễn Minh Thư | Phần cứng, kết nối, cảm biến và thử JetBot thật |
+| 24520261 | Nguyễn Đức Danh | SLAM, odometry, TF và bản đồ |
+| 24521871 | Trần Thanh Trúc | Điều hướng, tránh vật cản, Nav2 và tích hợp mô phỏng |
+| 24521755 | Nguyễn Thị Như Thúy | Camera, YOLO và đánh giá nhận diện |
 
 ### Tài liệu tham khảo
 
