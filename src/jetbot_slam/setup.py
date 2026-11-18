@@ -20,9 +20,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='shari',
-    maintainer_email='shari@todo.todo',
-    description='TODO: Package description',
+    maintainer='Nhom JetBot CS532',
+    maintainer_email='tructrantt06@gmail.com',
+    description='JetBot Webots simulation, SLAM Toolbox mapping and Nav2 navigation',
     license='Apache-2.0',
     extras_require={
         'test': [
