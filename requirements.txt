@@ -1,0 +1,8 @@
+# Môi trường YOLO cho jetbot_yolo_ros.py (Ubuntu 22.04, ROS 2 Humble)
+# Tạo venv với --system-site-packages để dùng rclpy, cv_bridge của ROS
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+opencv-python==4.11.0.86
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+ultralytics==8.4.184
