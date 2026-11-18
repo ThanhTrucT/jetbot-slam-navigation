@@ -216,5 +216,32 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+
+
+
+# ===== ROS 2 / colcon =====
+install/
+log/
+
+# Môi trường YOLO
+jetbot_yolo_env/
+
+# File tạm, sao lưu
+*.bak
+*.orig
+*~
+
+# Dữ liệu ghi lớn (đưa lên Drive, để link trong README)
+*.bag
+*.db3
+*.mcap
+rosbag2_*/
+*.mp4
+*.avi
+
+# Thông tin nhạy cảm
+*.pem
+id_rsa*
+
 # Streamlit
 .streamlit/secrets.toml
