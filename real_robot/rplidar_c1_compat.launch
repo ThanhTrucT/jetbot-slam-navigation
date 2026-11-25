@@ -1,0 +1,37 @@
+<!--
+  RPLIDAR C1 trên JetBot thật (ROS 1 Melodic, gói rplidar_ros của SLAMTEC).
+  Đặt file vào ~/catkin_ws/src/rplidar_ros/launch/ rồi chạy:
+    roslaunch rplidar_ros rplidar_c1_compat.launch
+-->
+<launch>
+  <node name="rplidarNode"
+        pkg="rplidar_ros"
+        type="rplidarNode"
+        output="screen">
+
+    <param name="serial_port"
+           type="string"
+           value="/dev/ttyUSB0"/>
+
+    <param name="serial_baudrate"
+           type="int"
+           value="460800"/>
+
+    <param name="frame_id"
+           type="string"
+           value="laser"/>
+
+    <param name="inverted"
+           type="bool"
+           value="false"/>
+
+    <param name="angle_compensate"
+           type="bool"
+           value="false"/>
+
+    <param name="scan_frequency"
+           type="double"
+           value="10.0"/>
+
+  </node>
+</launch>

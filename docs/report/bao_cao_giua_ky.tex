@@ -1,0 +1,632 @@
+% =====================================================================
+%  BÁO CÁO GIỮA KỲ — JetBot: Lập bản đồ và điều hướng bằng LiDAR + camera
+%  Bố cục theo 6 yêu cầu của học phần (10–15 trang).
+%  Biên dịch bằng pdfLaTeX, chạy 2 lần để có mục lục.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Ngôn ngữ & phông chữ ----------
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+
+% ---------- Bố cục ----------
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.3}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% ---------- Gói hỗ trợ ----------
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\color{black}\large\bfseries}{\thesection.}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}{\color{black}\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Báo cáo giữa kỳ}
+\fancyhead[R]{\small JetBot -- LiDAR \& Camera}
+\fancyfoot[C]{\thepage}
+
+% ---------- Lệnh tiện ích ----------
+\newcommand{\bosung}[1]{\textcolor{red}{\textit{[#1]}}}   % nội dung cần bổ sung
+\newcommand{\code}[1]{\texttt{#1}}
+% Khung giữ chỗ cho ảnh. Khi có ảnh, thay \khung{...} bằng
+%   \includegraphics[width=\linewidth]{hinh/ten_anh.png}
+\newcommand{\khung}[1]{\fbox{\parbox[c][3.6cm][c]{0.95\linewidth}{\centering\color{gray}\small\textit{Chèn ảnh: #1}}}}
+% \hinh{tên file}{mô tả}: chèn ảnh nếu file có (cùng thư mục hoặc ../images/), nếu chưa có thì hiện khung giữ chỗ
+\newcommand{\hinh}[2]{\IfFileExists{#1}{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{#1}}{\IfFileExists{../images/#1}{\includegraphics[width=\linewidth,height=8cm,keepaspectratio]{../images/#1}}{\khung{#2}}}}
+
+\captionsetup{font=small,labelfont=bf}
+\captionsetup[table]{position=top}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------- TRANG BÌA ------------------------------
+\begin{titlepage}
+  \centering
+
+  % ----- Tên trường, khoa -----
+  {\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+  \vspace{0.15cm}
+  {\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\par}
+  \vspace{0.15cm}
+  {\large\bfseries KHOA KHOA HỌC MÁY TÍNH\par}
+  \vspace{0.3cm}
+  \rule{0.45\linewidth}{0.6pt}\par
+
+  % ----- Logo (bỏ dấu % khi có file logo) -----
+  \vspace{1.5cm}
+  % \includegraphics[width=3.5cm]{hinh/logo_uit.png}\par
+  % \vspace{1.5cm}
+
+  % ----- Tiêu đề -----
+  {\Huge\bfseries BÁO CÁO ĐỒ ÁN GIỮA KÌ\par}
+  \vspace{1.2cm}
+  {\large\itshape Đề tài\par}
+  \vspace{0.3cm}
+  {\LARGE\bfseries Xây dựng bản đồ và điều hướng tự động\\[4pt]
+   cho robot JetBot bằng LiDAR và camera\par}
+
+  \vspace{2.5cm}
+
+  % ----- Thông tin môn học, giảng viên, nhóm -----
+  {\large
+  \begin{tabular}{@{}>{\bfseries}p{4.6cm} p{9.6cm}@{}}
+    Môn học:              & CS532.R11 -- Thị giác máy tính trong tương tác người--máy \\[6pt]
+    Giảng viên hướng dẫn: & Nguyễn Ngọc Thừa \\[6pt]
+    Nhóm thực hiện:       & 24520261 -- Nguyễn Đức Danh \\
+                          & 24521725 -- Đoàn Nguyễn Minh Thư \\
+                          & 24521755 -- Nguyễn Thị Như Thúy \\
+                          & 24521871 -- Trần Thanh Trúc \\
+  \end{tabular}\par}
+
+  \vfill
+  {\large TP. Hồ Chí Minh, \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------- TÓM TẮT --------------------------------
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+
+Đề tài xây dựng hệ thống JetBot lập bản đồ, định vị, tự di chuyển đến điểm đích và nhận diện vật thể trong phòng học bằng LiDAR và camera. Đến giữa kỳ, toàn bộ pipeline đã chạy trong mô phỏng Webots với ROS~2 Humble, SLAM Toolbox, AMCL, Nav2 và YOLOv8n: dựng và lưu được bản đồ phòng, robot đến đích với trạng thái \textit{reached}, nhận diện chạy trên ảnh camera mô phỏng. Trên robot thật, nhóm đã kết nối SSH và quét phòng học bằng LiDAR. Giai đoạn sau tập trung đưa hệ thống lên JetBot thật, tối ưu mô hình nhận diện và đánh giá định lượng.
+
+% =====================================================================
+\section{Mô tả đề tài và mục tiêu}
+
+\subsection{Bài toán và bối cảnh ứng dụng}
+
+Phòng học là môi trường trong nhà có nhiều cấu trúc và vật thể (tường, bàn, ghế, tủ, cửa). Để hoạt động tự động, robot cần biết mình đang ở đâu, vùng nào đi được, đường nào dẫn tới đích và vật cản nào đang chắn đường. LiDAR cung cấp thông tin hình học chính xác cho lập bản đồ và tránh vật cản; camera cung cấp thông tin ngữ nghĩa để nhận diện vật thể. Kết hợp hai nguồn này giúp robot vừa di chuyển an toàn vừa hiểu được môi trường xung quanh --- nền tảng cho các ứng dụng như robot hướng dẫn, robot tuần tra hay robot vận chuyển trong trường học.
+
+Nhóm chọn JetBot (bo Jetson, hai bánh vi sai) làm nền tảng, phát triển và kiểm chứng trước trong Webots rồi chuyển sang thiết bị thật.
+
+\subsection{Đầu vào và đầu ra}
+
+\begin{table}[H]
+\centering
+\caption{Đầu vào và đầu ra của hệ thống}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.2cm} L}
+\toprule
+\textbf{Loại} & \textbf{Nội dung} \\
+\midrule
+Đầu vào & Dữ liệu quét LiDAR (khoảng cách theo góc); chuỗi ảnh camera; thông tin chuyển động (odometry); vị trí ban đầu và điểm đích do người dùng chọn trên RViz. \\
+Đầu ra  & Bản đồ 2D (vùng trống, vật cản, chưa biết); vị trí và hướng robot; lệnh vận tốc tiến/quay cho hai bánh; khung bao, nhãn lớp và độ tin cậy của vật thể. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Chức năng dự kiến và kết quả mong muốn cuối kỳ}
+
+\begin{table}[H]
+\centering
+\caption{Chức năng dự kiến và kết quả cuối kỳ}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{4cm} L}
+\toprule
+\textbf{Chức năng} & \textbf{Kết quả mong muốn cuối kỳ} \\
+\midrule
+Lập bản đồ            & Tạo, lưu và nạp lại bản đồ 2D của phòng học thật. \\
+Định vị               & Ước lượng vị trí và hướng robot trên bản đồ đã lưu. \\
+Điều hướng            & Robot tự đến điểm đích do người dùng chọn. \\
+Tránh vật cản         & Robot đổi đường đi hoặc dừng an toàn khi gặp vật cản. \\
+Tránh vật thể di chuyển & Robot dừng hoặc tránh khi người, vật di chuyển cắt ngang đường đi. \\
+Nhận diện vật thể     & Hiển thị khung bao, tên lớp, độ tin cậy theo thời gian thực. \\
+Kết hợp camera--LiDAR & Gắn khoảng cách/vị trí cho vật thể, tiến tới gắn nhãn trên bản đồ. \\
+Triển khai thực tế    & Demo toàn bộ pipeline trên JetBot thật, có số liệu đánh giá. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Kiến thức và công nghệ đã tìm hiểu}
+
+\subsection{Kiến trúc hệ thống}
+
+Hệ thống được xây dựng trên ROS~2 Humble: mỗi chức năng là một node, trao đổi dữ liệu qua các topic /scan (LiDAR), /odom (odometry), /cmd\_vel (lệnh vận tốc), /map (bản đồ) và /JetBot/camera/image\_color (ảnh). Hình~\ref{fig:kientruc} mô tả luồng lập bản đồ, định vị và điều hướng; Hình~\ref{fig:nhandien} mô tả luồng nhận diện vật thể chạy song song.
+
+% Kiểu khung và mũi tên dùng chung cho hai sơ đồ
+\tikzset{
+  box/.style={draw, rounded corners=3pt, align=center,
+              font={\small\setstretch{1}},
+              text width=2.4cm, minimum height=1.1cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lbl/.style={font=\small\bfseries, anchor=south west}
+}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+% Lưới: các cột cách nhau 3.25 cm, mọi khung cùng kích thước
+
+% ----- (a) Lập bản đồ -----
+\node[box] (a1) at (0,0)    {LiDAR +\\odometry};
+\node[box] (a2) at (3.25,0) {SLAM Toolbox};
+\node[box] (a3) at (6.5,0)  {Bản đồ phòng\\\code{.pgm} + \code{.yaml}};
+\node[lbl] at ([yshift=0.1cm]a1.north west) {(a) Lập bản đồ};
+\draw[arr] (a1) -- (a2);
+\draw[arr] (a2) -- (a3);
+
+% ----- (b) Định vị và điều hướng -----
+\node[box] (b1) at (0,-2.2)     {Bản đồ, LiDAR,\\odometry};
+\node[box] (b2) at (3.25,-2.2)  {Định vị\\AMCL};
+\node[box] (b3) at (6.5,-2.2)   {Vị trí\\ban đầu};
+\node[box] (b4) at (0,-3.9)     {Điểm đích};
+\node[box] (b5) at (3.25,-3.9)  {Nav2};
+\node[box] (b6) at (6.5,-3.9)   {Lệnh vận tốc\\\code{/cmd\_vel}};
+\node[box] (b7) at (9.75,-3.9)  {Driver};
+\node[box] (b8) at (13,-3.9)    {Động cơ};
+\node[lbl] at ([yshift=0.1cm]b1.north west) {(b) Định vị và điều hướng};
+\draw[arr] (b1) -- (b2);
+\draw[arr] (b3) -- (b2);
+\draw[arr] (b2) -- (b5);
+\draw[arr] (b4) -- (b5);
+\draw[arr] (b5) -- (b6);
+\draw[arr] (b6) -- (b7);
+\draw[arr] (b7) -- (b8);
+\end{tikzpicture}
+\caption{Luồng lập bản đồ, định vị và điều hướng}
+\label{fig:kientruc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[box] (c1) at (0,0)    {Camera};
+\node[box] (c2) at (3.25,0) {Ảnh ROS 2};
+\node[box] (c3) at (6.5,0)  {YOLOv8n};
+\node[box] (c4) at (9.75,0) {Khung bao,\\nhãn vật thể};
+\draw[arr] (c1) -- (c2);
+\draw[arr] (c2) -- (c3);
+\draw[arr] (c3) -- (c4);
+\end{tikzpicture}
+\caption{Luồng nhận diện vật thể}
+\label{fig:nhandien}
+\end{figure}
+
+\subsection{Mô phỏng bằng Webots}
+
+Webots dựng phòng học có JetBot, bàn, ghế, tủ. Chương trình truy cập thiết bị mô phỏng theo tên \code{left\_wheel\_hinge}, \code{right\_wheel\_hinge}, \code{camera} và \code{RPlidar A2}. Mô phỏng cho phép thử nghiệm nhanh, lặp lại được và đối chiếu trực tiếp với hiển thị trên RViz trước khi chạy trên robot thật.
+
+\subsection{SLAM và odometry}
+
+\textbf{SLAM} (Simultaneous Localization and Mapping) đồng thời xây dựng bản đồ và ước lượng vị trí robot. SLAM Toolbox~\cite{slamtoolbox} so khớp các lần quét LiDAR liên tiếp, kết hợp với odometry để dựng bản đồ lưới chiếm dụng (occupancy grid), lưu dưới dạng ảnh \code{.pgm} kèm file \code{.yaml}.
+
+\textbf{Điều khiển hai bánh vi sai.} Plugin Webots \code{jetbot\_driver.py} nhận vận tốc tiến $v$ và vận tốc quay $\omega$ từ \code{/cmd\_vel}, chuyển thành tốc độ góc hai bánh với bán kính $r = 0{,}0299$\,m và khoảng cách hai bánh $L = 0{,}11165$\,m:
+\begin{equation}
+  \omega_L = \frac{v - \omega L/2}{r}, \qquad
+  \omega_R = \frac{v + \omega L/2}{r}.
+\end{equation}
+Tốc độ được giới hạn theo tốc độ tối đa của động cơ, và robot tự dừng nếu không nhận lệnh mới trong 0,5\,s.
+
+\textbf{Odometry.} Odometry cho biết robot đã di chuyển bao xa và quay bao nhiêu kể từ vị trí xuất phát; SLAM và AMCL đều dựa vào nó để liên kết các lần quét. Nhóm đã cân nhắc hai cách tạo odometry trong mô phỏng:
+\begin{itemize}
+  \item \textbf{Tích phân vận tốc lệnh} (phiên bản driver đầu tiên): cộng dồn $v$ và $\omega$ theo thời gian. Cách này giống robot thật không có cảm biến nhưng sai lệch khi bánh trượt hoặc robot bị cản, vì lệnh khác chuyển động thực tế.
+  \item \textbf{Pose từ Webots Supervisor} (phiên bản hiện tại trong repo): bật \code{supervisor TRUE} cho JetBot, đọc vị trí và hướng thật của robot trong thế giới mô phỏng, quy về vị trí xuất phát rồi phát \code{/odom} và TF \code{odom}\,$\rightarrow$\,\code{base\_link}.
+\end{itemize}
+Nhóm chọn cách thứ hai để loại sai số odometry khỏi quá trình thử SLAM và Nav2, từ đó kiểm tra riêng phần bản đồ, định vị và điều hướng. Đây là dữ liệu tham chiếu \emph{chỉ có trong mô phỏng}: kết quả mô phỏng chưa chứng minh odometry trên robot thật hoạt động, và trên JetBot thật phải thay bằng odometry từ LiDAR, vì JetBot không có encoder bánh xe.
+
+\subsection{Định vị AMCL và điều hướng Nav2}
+
+\textbf{AMCL} (Adaptive Monte Carlo Localization) dùng bộ lọc hạt: mỗi hạt là một giả thuyết vị trí, được cập nhật theo odometry và đánh trọng số theo mức khớp giữa dữ liệu quét với bản đồ. AMCL cần vị trí ban đầu (đặt bằng \textit{2D Pose Estimate} trên RViz) và công bố phép biến đổi \code{map}\,$\rightarrow$\,\code{odom}.
+
+\textbf{Nav2}~\cite{nav2} lập kế hoạch đường đi toàn cục trên bản đồ, điều khiển cục bộ để bám đường và tránh vật cản, đồng thời có các hành vi phục hồi khi bị kẹt. \textit{Costmap} biểu diễn chi phí di chuyển, gồm lớp vật cản từ LiDAR và lớp vùng đệm (inflation) giúp robot giữ khoảng cách an toàn.
+
+\subsection{Nhận diện vật thể bằng YOLOv8n}
+
+YOLOv8~\cite{yolov8} là mô hình phát hiện vật thể một giai đoạn, dự đoán đồng thời khung bao và lớp trong một lần suy luận. Nhóm chọn bản \textit{nano} (\code{yolov8n.pt}) vì nhỏ và nhanh nhất, phù hợp với thiết bị biên Jetson. Checkpoint huấn luyện sẵn trên COCO nhận diện được các lớp như người, ghế, bàn ăn, laptop; các lớp như bảng hay cửa cần huấn luyện thêm. Node \code{jetbot\_yolo\_ros.py} nhận ảnh từ topic camera, chạy suy luận bằng thư viện Ultralytics và vẽ khung bao, nhãn, độ tin cậy.
+
+\subsection{Lựa chọn cảm biến và loại bản đồ}
+
+Mỗi ảnh camera chỉ là hình chiếu 2D của thế giới 3D: trong mô hình pinhole, điểm $(X_C, Y_C, Z_C)$ chiếu thành $u = f_x X_C/Z_C + c_x$, nên mọi điểm trên cùng một tia nhìn cho cùng một điểm ảnh và độ sâu bị mất. Muốn dựng bản đồ bằng camera phải có nhiều góc nhìn và chuỗi xử lý đặc trưng, khớp, RANSAC, tam giác hoá, Bundle Adjustment~\cite{uitvisual}. Với camera đơn còn có \emph{mơ hồ tỉ lệ}: phóng to cả cảnh và quãng đường camera đi lên cùng một hệ số thì mọi ảnh giống hệt nhau, nên bản đồ không có đơn vị mét nếu không có thêm cảm biến khác (IMU, stereo, cảm biến độ sâu, odometry bánh xe).
+
+JetBot của nhóm có một camera CSI và một LiDAR 2D, và \textbf{không có encoder bánh xe}; mô tả đề tài của học phần nêu rõ odometry trên robot thật phải lấy từ LiDAR~\cite{uitdetai,uitvisual}. Vì vậy nhóm phân vai cảm biến như sau:
+\begin{itemize}
+  \item \textbf{LiDAR} đo khoảng cách trực tiếp theo mét, dùng cho bản đồ, định vị, tránh vật cản, và cho cả odometry trên robot thật (so khớp các lần quét liên tiếp, ví dụ \code{rf2o\_laser\_odometry}).
+  \item \textbf{Camera} dùng cho \emph{ngữ nghĩa}: nhận diện vật thể, sau đó gắn nhãn vào bản đồ LiDAR theo hướng nhìn.
+\end{itemize}
+
+\textbf{Loại bản đồ.} Bản đồ lưới chiếm dụng (occupancy grid) lưu xác suất mỗi ô bị chiếm, thường dưới dạng log-odds để mỗi lần quét chỉ cần một phép cộng; đây cũng là cách costmap của Nav2 hoạt động. Bài toán của nhóm chỉ cần biết chỗ nào đi được, nên occupancy 2D là đủ; các biểu diễn nặng hơn như TSDF, mesh, NeRF hay 3D Gaussian Splatting phục vụ thao tác vật hoặc bản sao số, không cần thiết cho điều hướng~\cite{uitvisual}.
+
+% =====================================================================
+\section{Tiến độ thực hiện đến giữa kỳ}
+
+\begin{table}[H]
+\centering
+\caption{Tiến độ đến giữa kỳ}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} L >{\centering\arraybackslash}p{2.2cm}}
+\toprule
+\textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Trạng thái} \\
+\midrule
+Môi trường phát triển     & Cài ROS~2 Humble trên WSL2; gói \code{jetbot\_slam} build thành công. & Hoàn thành \\
+Kết nối Webots--ROS 2     & JetBot và Ros2Supervisor kết nối qua extern controller. & Hoàn thành \\
+Điều khiển robot mô phỏng & Điều khiển bằng bàn phím; driver chuyển \code{/cmd\_vel} thành tốc độ bánh. & Hoàn thành \\
+Đọc dữ liệu LiDAR         & Đọc khoảng cách theo vùng trước, trái, phải. & Hoàn thành \\
+Tránh vật cản phản ứng    & Điều khiển trực tiếp theo LiDAR. & Hoàn thành \\
+Dựng và lưu bản đồ        & Bản đồ phòng mô phỏng lưu thành \code{.pgm} + \code{.yaml}. & Hoàn thành \\
+Định vị và điều hướng     & AMCL + Nav2, robot đến đích (\textit{reached}). & Hoàn thành (mô phỏng) \\
+Nhận diện camera          & YOLOv8n chạy trên ảnh camera Webots. & Hoàn thành (mô phỏng) \\
+LiDAR và bản đồ thật      & Driver RPLIDAR C1 trên ROS~1; dựng và lưu bản đồ phòng thật bằng \code{hector\_slam}, robot tự di chuyển. & Hoàn thành (bản đầu) \\
+Động cơ robot thật        & Node nhận \code{/cmd\_vel}, giới hạn tốc độ, tự dừng khi mất lệnh. & Hoàn thành (tốc độ thấp) \\
+Tối ưu mô hình, đánh giá  & Chưa thực hiện. & Kế hoạch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mã nguồn được tổ chức theo các thư mục \code{config/}, \code{maps/}, \code{models/}, \code{src/}, \code{tools/}, gồm các node \code{jetbot\_driver.py}, \code{jetbot\_obstacle\_avoidance\_ros.py}, \code{jetbot\_yolo\_ros.py}, các file launch \code{simulation.launch.py}, \code{mapping.launch.py} và cấu hình \code{jetbot\_nav2.yaml}, \code{jetbot\_nav2.rviz}. \bosung{Bổ sung đường dẫn GitHub và commit dùng trong báo cáo.}
+
+% =====================================================================
+\section{Kết quả thực nghiệm hiện tại}
+
+\subsection{Cấu hình thực nghiệm}
+
+Webots R2025a chạy trên Windows; các node ROS~2 Humble chạy trong Ubuntu 22.04 trên WSL2; hiển thị bằng RViz2; nhận diện bằng Ultralytics YOLOv8n (8.4.184, PyTorch bản CPU) trong môi trường Python \code{jetbot\_yolo\_env}. Odometry trong mọi thử nghiệm mô phỏng lấy từ pose Webots Supervisor; các tham số mô phỏng dùng \code{use\_sim\_time = true}. Máy tính chạy mô phỏng: CPU Intel Core Ultra 7 155H (16 nhân, 22 luồng), RAM 32\,GB (WSL2 được cấp 15\,GB và 22 luồng), GPU tích hợp Intel Arc Graphics, Windows 11; WSL2 chạy Ubuntu 22.04.5 LTS. Máy không có GPU NVIDIA nên YOLO chạy trên CPU.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Cấu hình JetBot thật}
+\label{tab:jetbot}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.6cm} L}
+\toprule
+\textbf{Thành phần} & \textbf{Thông số} \\
+\midrule
+Bộ robot      & JetBot AI Kit (Waveshare) lắp trên NVIDIA Jetson Nano Developer Kit; khung kim loại, hai bánh dẫn động vi sai, bánh đỡ đa hướng; quạt tản nhiệt 4010 \\
+Bo xử lý      & Jetson Nano: CPU 4 nhân ARM Cortex-A57, GPU Maxwell 128 nhân (472 GFLOPS), RAM 4\,GB (khả dụng khoảng 3\,GB), swap 4\,GB \\
+Hệ điều hành  & JetPack 4.5 (L4T R32.5.0), Ubuntu 18.04.5 LTS \\
+ROS           & ROS 1 Melodic; chưa có ROS 2 \\
+Lưu trữ       & Thẻ nhớ 64\,GB (hệ thống nhận 58\,GB), còn trống 32\,GB \\
+Bo mở rộng JetBot & PCA9685 (I2C \code{0x60}, all-call \code{0x70}) tạo PWM, cấp cho mạch cầu H kép TB6612FNG điều khiển hai động cơ DC; INA219 (I2C \code{0x41}) đo điện áp, dòng pin; OLED SSD1306 0{,}91 inch, 128$\times$32 (I2C \code{0x3c}) hiển thị IP, pin \\
+Nguồn         & 3 pin Li-ion 18650 nối tiếp (3{,}7\,V/cell, tối đa 12{,}6\,V khi đầy); mạch bảo vệ pin S-8254AA + AO4407A; chip hạ áp APW7313 cấp 5\,V cho Jetson Nano; sạc bằng bộ sạc 12{,}6\,V qua bo mở rộng \\
+LiDAR         & SLAMTEC RPLIDAR C1 (nhãn \code{C1M1-R2}), quét $360^\circ$, tầm đo tối đa khoảng 12\,m, tần số quét khoảng 10\,Hz, giao tiếp UART qua bộ chuyển USB CP2102N, nhận tại \code{/dev/ttyUSB0}, baudrate 460\,800; firmware 1.02, hardware revision 18; chạy được với driver ROS 1 \code{rplidar\_ros}; lắp quay ngược $180^\circ$ so với hướng tiến (TF \code{base\_link}$\to$\code{laser} có yaw $=\pi$) \\
+Camera        & IMX219-160: cảm biến Sony IMX219 8\,MP, ống kính góc rộng $160^\circ$; cổng CSI thứ nhất, \code{/dev/video0}; đọc ảnh qua GStreamer \code{nvarguscamerasrc} \\
+Kết nối       & Card WiFi/Bluetooth Realtek (USB ID \code{0bda:c822}); tay cầm không dây có đầu thu USB DragonRise \\
+Encoder bánh xe & Không có; odometry phải ước lượng từ LiDAR \\
+Phần mềm sẵn có & Docker 19.03.6, đã có runtime \code{nvidia}; hai container JetBot 0.4.3 cho L4T R32.5.0 (Jupyter kèm thư viện \code{jetbot}, hiển thị OLED); workspace ROS 1 \code{catkin\_ws} \\
+Tải khi chạy LiDAR & RAM dùng khoảng 0{,}93/3{,}96\,GB, chưa dùng swap; CPU 4 nhân tải 10--30\,\%; GPU 0\,\%; nhiệt độ CPU, GPU khoảng 30\,$^\circ$C (đo bằng \code{tegrastats}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Thông số bộ kit lấy theo tài liệu của Waveshare\cite{waveshare}; các mục phần mềm, cổng thiết bị, địa chỉ I2C, tải hệ thống được đọc trực tiếp trên robot. Model, firmware và hardware revision của LiDAR được đọc khi driver \code{rplidar\_ros} khởi động. Driver bản cũ in tên model là ``A4M1'' (suy từ mã model 0x41), trong khi nhãn thiết bị ghi \code{C1M1-R2}; nhóm xác định đây là RPLIDAR C1 và dùng file launch riêng \code{rplidar\_c1\_compat.launch} (baudrate 460\,800, frame \code{laser}, tần số quét đặt 10\,Hz) với bản \code{rplidar\_ros} mới nhất từ kho của SLAMTEC. Robot dùng INA219 để đo pin, tương ứng bản bo mở rộng mới của kit (bản cũ dùng ADS1115); card WiFi Realtek khác với card Intel AC8265 trong danh sách linh kiện của kit. Tầm đo và tần số quét lấy theo datasheet của SLAMTEC và sẽ được đo lại trên \code{/scan}.
+
+\subsection{Kết nối Webots với ROS 2}
+
+Ban đầu controller liên tục chờ kết nối vì WSL2 không truy cập được Webots trên Windows qua \code{localhost}. Sau khi kiểm tra cổng 1234 và dùng địa chỉ IP của Windows nhìn từ WSL2, Webots ghi nhận:
+\begin{verbatim}
+'JetBot' extern controller: connected.
+'Ros2Supervisor' extern controller: connected.
+\end{verbatim}
+
+\subsection{Dựng và lưu bản đồ}
+
+Nhóm điều khiển JetBot đi quanh phòng để thu dữ liệu cho SLAM Toolbox. Các lần thử đầu xuất hiện chồng nét, đường chéo và vùng nhiễu (Hình~\ref{fig:bando}a); lần thử sau cho đường biên rõ hơn, lưu thành \code{jetbot\_room\_pose\_test.pgm} (khoảng 13~KB) và \code{.yaml} (139~byte) (Hình~\ref{fig:bando}b). Bản đồ đã lưu được dựng với odometry lấy từ pose Webots, nên sai số chuyển động gần như không ảnh hưởng. Hiện tượng chồng nét ở các lần thử đầu có thể do phiên bản driver tích phân vận tốc lệnh, hoặc do TF, đồng bộ thời gian, cấu hình SLAM; cần đối chiếu log từng lần thử để xác định.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}\centering
+  \khung{bản đồ lần thử đầu}
+  \caption{Lần thử đầu: chồng nét}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}\centering
+  \khung{bản đồ đã lưu}
+  \caption{Lần thử sau: đã lưu}
+\end{subfigure}
+\caption{Bản đồ phòng mô phỏng qua các lần thử SLAM}
+\label{fig:bando}
+\end{figure}
+
+\subsection{Định vị và điều hướng đến điểm đích}
+
+Quy trình: nạp bản đồ $\rightarrow$ khởi chạy AMCL và Nav2 $\rightarrow$ đặt vị trí ban đầu bằng \textit{2D Pose Estimate} $\rightarrow$ gửi \textit{Nav2 Goal}. RViz hiển thị đủ các trạng thái \textit{active}, \textit{reached}, \textit{canceled}, \textit{aborted}. JetBot đã đến vị trí được chọn với trạng thái \textit{reached} (Hình~\ref{fig:nav}); một số lần robot đứng lâu hoặc chạy nhiều hành vi phục hồi trước khi kết thúc.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}\centering
+  \khung{Webots và RViz khi di chuyển}
+  \caption{Robot đang di chuyển}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}\centering
+  \khung{trạng thái reached}
+  \caption{Trạng thái \textit{reached}}
+\end{subfigure}
+\caption{Điều hướng đến điểm đích trong mô phỏng}
+\label{fig:nav}
+\end{figure}
+
+\subsection{Nhận diện vật thể}
+
+Topic camera có kiểu \code{sensor\_msgs/msg/Image}. Node YOLO ban đầu báo lỗi \code{No module named 'ultralytics'} do chưa kích hoạt môi trường \code{jetbot\_yolo\_env}; sau khi kích hoạt đúng môi trường, nhận diện chạy được trên ảnh Webots (Hình~\ref{fig:yolo}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.6\linewidth}\centering
+  \khung{ảnh camera có khung bao và tên lớp}
+\end{minipage}
+\caption{Kết quả nhận diện YOLOv8n trên ảnh camera mô phỏng}
+\label{fig:yolo}
+\end{figure}
+
+\subsection{So sánh phương án và lý do lựa chọn}
+
+Nhóm đã thử hai phương án điều khiển di chuyển (Bảng~\ref{tab:sosanh}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{So sánh hai phương án điều khiển}
+\label{tab:sosanh}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.8cm} L L}
+\toprule
+\textbf{Tiêu chí} & \textbf{Tránh vật cản phản ứng (LiDAR)} & \textbf{Nav2 trên bản đồ} \\
+\midrule
+Nguyên lý   & Chia vùng quét trước/trái/phải; đi thẳng, quay hoặc dừng theo ngưỡng khoảng cách. & Định vị trên bản đồ, lập đường đi toàn cục và điều khiển cục bộ. \\
+Yêu cầu     & Chỉ cần LiDAR. & Cần bản đồ, odometry, TF và vị trí ban đầu. \\
+Đến đích chỉ định & Không. & Có. \\
+Ưu điểm     & Đơn giản, phản ứng nhanh, dễ kiểm tra cảm biến. & Đi có mục tiêu, tránh vật cản theo costmap, có phục hồi khi kẹt. \\
+Nhược điểm  & Không biết vị trí, dễ đi vòng hoặc kẹt ở góc. & Cấu hình phức tạp, nhạy với sai số odometry và định vị. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vì mục tiêu đề tài là đến được điểm đích do người dùng chọn, nhóm chọn \textbf{Nav2} làm phương án chính. Bộ tránh vật cản phản ứng được giữ lại làm công cụ kiểm tra LiDAR và động cơ, hữu ích khi thử trên robot thật.
+
+Về cách dựng bản đồ, nhóm so sánh dựng bằng LiDAR với dựng bằng camera (Bảng~\ref{tab:bando}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{So sánh phương án dựng bản đồ}
+\label{tab:bando}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.8cm} L L}
+\toprule
+\textbf{Tiêu chí} & \textbf{LiDAR 2D + SLAM Toolbox} & \textbf{Camera đơn (Visual SLAM)} \\
+\midrule
+Tỉ lệ mét    & Có, LiDAR đo khoảng cách trực tiếp. & Không, cần thêm IMU hoặc cảm biến độ sâu. \\
+Phòng ít kết cấu & Không ảnh hưởng (tường trắng vẫn đo được). & Ít đặc trưng để khớp, dễ mất bám. \\
+Ánh sáng     & Không phụ thuộc. & Nhạy với thiếu sáng, nhoè do chuyển động. \\
+Loại bản đồ  & Occupancy 2D, dùng ngay cho Nav2. & Điểm thưa; muốn điều hướng phải chuyển sang occupancy. \\
+Tải tính toán & Nhẹ, phù hợp Jetson. & Nặng hơn, nhất là các phương pháp dày. \\
+Thông tin ngữ nghĩa & Không có. & Có màu sắc, nhận diện được vật thể. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm chọn \textbf{LiDAR 2D + SLAM Toolbox} cho bản đồ và định vị, và dùng camera cho phần nhận diện, đúng với khuyến nghị cho cấu hình JetBot trong tài liệu của môn~\cite{uitvisual}.
+
+\subsection{Vấn đề còn gặp phải}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các vấn đề chính và cách xử lý}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.6cm} L}
+\toprule
+\textbf{Vấn đề} & \textbf{Biểu hiện} & \textbf{Xử lý / tình trạng} \\
+\midrule
+Node chạy trùng & Hai node JetBot/driver, hai publisher camera. & Dừng phiên cũ, khởi động lại; đã xử lý. \\
+Chưa đặt vị trí ban đầu & AMCL không công bố vị trí. & Đặt vị trí bằng RViz; đã xử lý. \\
+Bản đồ/costmap chồng lệch & Đường và khối màu lệch so với phòng. & Cần kiểm tra TF, dữ liệu quét, odometry. \\
+Điều hướng thất bại & \textit{aborted}, đứng lâu, phục hồi nhiều lần. & Cần phân tích log, chỉnh cấu hình Nav2. \\
+Bản đồ thật trôi góc & Tường nhân đôi, lệch vài độ khi robot quay. & Sửa TF LiDAR, chuyển động từng nấc nhỏ có chờ; còn lại: dùng SLAM có khép vòng. \\
+Chưa có số liệu định lượng & Chưa thống kê tỷ lệ thành công, sai số, FPS. & Đưa vào kế hoạch đánh giá. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Tối ưu và triển khai trên thiết bị thực tế}
+
+\subsection{Đã thực hiện}
+
+Nhóm đã kết nối SSH với JetBot, thu thập cấu hình phần cứng và phần mềm của robot (Bảng~\ref{tab:jetbot}), xác định model LiDAR là RPLIDAR C1, và đã quét phòng học bằng LiDAR thật. Mã nguồn đã được tách thành các node và file cấu hình riêng, thuận tiện thay thế phần giao tiếp Webots bằng driver thật.
+
+Ở lần quét đầu, quanh robot xuất hiện một vòng cung bán kính 0{,}3--0{,}5\,m do tia laser chạm vào thân robot. Sau khi điều chỉnh vị trí lắp LiDAR, vòng cung này biến mất, tỉ lệ điểm dưới 1\,m giảm từ khoảng 45\,\% (301/669 điểm hợp lệ) xuống khoảng 16\,\% (111/686) (Hình~\ref{fig:lidarthat}); hai lần quét đặt ở hai vị trí khác nhau nên chỉ so sánh vùng gần robot.
+
+\begin{figure}[H]
+\centering
+\hinh{lidar_truoc_sau.png}{lidar\_truoc\_sau.png: hai lần quét trước và sau khi lắp lại LiDAR}
+\caption{Quét LiDAR thật trước và sau khi điều chỉnh vị trí lắp}
+\label{fig:lidarthat}
+\end{figure}
+
+\textbf{Điều khiển động cơ.} Nhóm viết node \code{ros\_cmd\_vel\_bridge\_v3.py} (ROS~1) nhận \code{/cmd\_vel} và điều khiển hai động cơ qua thư viện \code{jetbot} của bộ kit. Để an toàn khi thử, node giới hạn tốc độ ở 0{,}08\,m/s và 0{,}5\,rad/s, chỉ cho đi thẳng hoặc quay tại chỗ (không kết hợp), tự dừng nếu 0{,}25\,s không nhận lệnh mới, và yêu cầu người vận hành xác nhận trước khi cấp điện cho động cơ.
+
+\textbf{Dựng bản đồ phòng thật.} JetBot không có encoder nên nhóm dùng \code{hector\_slam} trên ROS~1, chỉ dựa vào so khớp các lần quét LiDAR. Cấu hình: lưới 512$\times$512 ô, mỗi ô 0{,}05\,m; bỏ điểm gần hơn 0{,}2\,m; cập nhật bản đồ sau mỗi 0{,}1\,m hoặc 0{,}1\,rad. Khi kiểm tra hướng, nhóm phát hiện LiDAR lắp quay ngược nên đặt TF \code{base\_link}$\to$\code{laser} với yaw $=\pi$; nếu không, hướng tiến của robot trên bản đồ sẽ ngược với thực tế.
+
+Các lần thử đầu chỉ thu được vùng quanh điểm xuất phát vì robot gần như không di chuyển. Khi lái robot từng bước bằng tay (đi 0{,}4\,s hoặc quay 0{,}2\,s mỗi lệnh), bản đồ phủ rộng khoảng 9{,}0$\times$11{,}9\,m nhưng cùng một bức tường xuất hiện nhiều lần, lệch nhau vài độ (Hình~\ref{fig:bandothat}a). Nguyên nhân: không có odometry nên góc quay chỉ ước lượng được bằng so khớp scan, phòng nhiều chân bàn ghế lặp lại dễ khớp nhầm, và \code{hector\_slam} không có cơ chế khép vòng để sửa sai số tích lũy. Nhóm ghi lại dữ liệu bằng rosbag và chạy lại với tham số khác để so sánh mà không cần quét lại.
+
+Nhóm sau đó viết chương trình dựng bản đồ tự động \code{auto\_mapping\_v6\_1.py}: robot đi thẳng từng đoạn ngắn (0{,}8\,s ở 0{,}08\,m/s) khi phía trước trống quá 0{,}95\,m, dừng sớm nếu vật cản gần hơn 0{,}7\,m; khi bị chặn thì quay về phía thoáng hơn từng nấc nhỏ, tối đa $12^\circ$, chờ 1{,}5\,s cho SLAM ổn định rồi mới đi tiếp. Chương trình dừng hẳn nếu hướng đi lệch quá $25^\circ$ hoặc vật cản quanh robot gần hơn 0{,}45\,m, và tự lưu bản đồ sau mỗi 10 bước. Nhờ chuyển động nhỏ, đều và có thời gian chờ, bản đồ thu được (Hình~\ref{fig:bandothat}b) có tường một nét, góc vuông, không còn nhân đôi: khung bao 8{,}35$\times$8{,}25\,m, diện tích vùng trống 21{,}2\,m$^2$. Bản đồ phủ các lối đi robot đã qua, chưa khép kín toàn bộ tường bao của phòng; việc đối chiếu kích thước bản đồ với số đo thực tế để tính sai số được đưa vào kế hoạch cuối kỳ.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}\centering
+  \hinh{ban_do_that_troi_goc.png}{ban\_do\_that\_troi\_goc.png}
+  \caption{Lái từng bước: trôi góc, tường nhân đôi}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\linewidth}\centering
+  \hinh{ban_do_that.png}{ban\_do\_that.png}
+  \caption{Tự động v6.1: tường một nét}
+\end{subfigure}
+\caption{Bản đồ phòng thật dựng bằng hector\_slam}
+\label{fig:bandothat}
+\end{figure}
+
+\subsection{Kế hoạch tối ưu mô hình}
+
+Nhóm chưa tối ưu mô hình nhận diện. Hướng dự kiến trên Jetson:
+\begin{itemize}
+  \item Chuyển \code{yolov8n.pt} sang ONNX rồi TensorRT để tận dụng GPU của Jetson.
+  \item Thử độ chính xác FP16 (và INT8 nếu cần), giảm kích thước ảnh đầu vào để giảm độ trễ và bộ nhớ.
+  \item Đo FPS, độ trễ, mức dùng CPU/GPU/RAM trước và sau tối ưu, khi chạy riêng và khi chạy đồng thời với Nav2.
+\end{itemize}
+
+\subsection{Chuyển từ mô phỏng sang robot thật}
+
+\begin{table}[H]
+\centering
+\caption{Công việc chuyển từ mô phỏng sang robot thật}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{4.2cm} L}
+\toprule
+\textbf{Thành phần mô phỏng} & \textbf{Công việc trên robot thật} \\
+\midrule
+LiDAR, camera Webots & Cài driver LiDAR và camera thật, công bố lên \code{/scan} và topic ảnh. \\
+Motor Webots         & Đã có node nhận \code{/cmd\_vel}, tự dừng khi mất lệnh; còn đo quan hệ giữa lệnh và tốc độ thật để mở rộng giới hạn tốc độ cho Nav2. \\
+Odometry từ pose Webots & Không có trên robot thật; dùng odometry từ LiDAR (\code{rf2o\_laser\_odometry}) vì JetBot không có encoder, rồi kiểm tra độ chính xác. \\
+TF cảm biến          & Đã xác định LiDAR lắp ngược (yaw $=\pi$); còn đo vị trí LiDAR so với trục bánh và vị trí, hướng camera. \\
+Camera mô phỏng (không méo) & Hiệu chỉnh camera thật bằng bàn cờ (OpenCV) để có nội tham số $K$ và hệ số méo; đạt khi sai số chiếu lại dưới 0,5\,px~\cite{uitvisual}. Cần cho bước ghép camera--LiDAR. \\
+Cấu hình Nav2        & Chỉnh kích thước robot, tốc độ, giới hạn quay và vùng đệm. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tương thích phần mềm trên Jetson}
+
+JetBot chạy ROS 1 Melodic trên Ubuntu 18.04, trong khi mã nguồn của nhóm viết cho ROS 2 Humble, vốn cần Ubuntu 22.04. Jetson Nano chỉ được hỗ trợ tới JetPack 4 (Ubuntu 18.04), nên không cài trực tiếp ROS 2 Humble lên robot được. Nhóm cân nhắc ba hướng (Bảng~\ref{tab:ros}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Phương án chạy hệ thống trên JetBot}
+\label{tab:ros}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm} L L}
+\toprule
+\textbf{Phương án} & \textbf{Ưu điểm} & \textbf{Nhược điểm} \\
+\midrule
+ROS 2 Humble trong Docker trên Jetson; SLAM, Nav2, RViz chạy trên laptop & Giữ nguyên mã ROS 2 đã kiểm chứng trong mô phỏng; Jetson chỉ chạy driver nên nhẹ & Phải dựng container cho L4T R32; laptop và robot phải cùng mạng để ROS 2 tìm thấy nhau \\
+Dùng ROS 1 Melodic có sẵn (\code{rplidar\_ros}, \code{gmapping}, \code{amcl}, \code{move\_base}) & Chạy được ngay, không cài thêm & Phải viết lại launch và cấu hình; mất tính liên tục với phần mô phỏng \\
+Cầu nối \code{ros1\_bridge} giữa ROS 1 trên robot và ROS 2 trên laptop & Tận dụng driver ROS 1 có sẵn & Cặp Melodic--Humble không được hỗ trợ sẵn, cấu hình phức tạp \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nhóm dự kiến chọn phương án thứ nhất. Hạn chế tương tự áp dụng cho nhận diện: Ubuntu 18.04 dùng Python 3.6, trong khi thư viện Ultralytics hiện tại cần Python 3.8 trở lên, nên YOLO trên Jetson cũng phải chạy trong container dành cho JetPack 4, hoặc ảnh được gửi về laptop để suy luận.
+
+% =====================================================================
+\section{Kế hoạch giai đoạn tiếp theo}
+
+\textbf{Phần còn thiếu:} odometry từ LiDAR, môi trường ROS~2 trên robot, bản đồ khép kín toàn phòng học, hiệu chỉnh camera, tối ưu mô hình trên Jetson, ghép camera--LiDAR và đánh giá định lượng.
+
+\textbf{Đánh giá định lượng.} Trong mô phỏng, driver đã có pose thật từ Webots Supervisor, nên có sẵn dữ liệu chuẩn để đo sai số định vị: ghi đồng thời \code{/amcl\_pose} và pose thật, căn hai quỹ đạo về cùng hệ trục rồi tính sai số quỹ đạo tuyệt đối (ATE) bằng công cụ \code{evo}~\cite{uitvisual}. Độ chính xác bản đồ được đo bằng cách so kích thước phòng trên bản đồ với kích thước trong world Webots, và sau này với phòng thật đo bằng thước.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các mốc kế hoạch đến cuối kỳ}
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{6.3cm} L}
+\toprule
+\textbf{Mốc} & \textbf{Công việc} & \textbf{Điều kiện hoàn thành} \\
+\midrule
+1 & Chốt mã nguồn mô phỏng, hướng dẫn chạy, video demo. & Thành viên khác chạy lại được demo. \\
+2 & Đo sai số định vị (ATE) và kích thước bản đồ trong mô phỏng. & Có bảng ATE và sai số kích thước phòng. \\
+3 & Dựng container ROS 2 Humble trên Jetson Nano; chạy driver RPLIDAR C1 (\code{sllidar\_ros2}). & Laptop nhận được \code{/scan} từ robot qua mạng. \\
+4 & Kiểm tra camera; đo quan hệ giữa lệnh và tốc độ thật của động cơ. & Ảnh ổn định; biết tốc độ thật theo lệnh để đặt giới hạn cho Nav2. \\
+5 & Odometry từ LiDAR (\code{rf2o}); kiểm tra TF, đồng bộ thời gian, chiều chuyển động. & \code{/odom} khớp chuyển động thật khi đẩy robot một quãng đo bằng thước. \\
+6 & Dựng bản đồ toàn phòng học bằng SLAM có khép vòng (Cartographer, hoặc SLAM Toolbox với odometry \code{rf2o}). & Tường bao khép kín; sai số kích thước so với thước đo dưới khoảng 3\,\%. \\
+7 & Định vị và điều hướng trên bản đồ thật, kể cả khi có người đi cắt ngang. & Đến được đích gần, xa, khi có vật cản tĩnh; dừng hoặc tránh được người đang di chuyển. \\
+8 & Hiệu chỉnh camera thật bằng bàn cờ. & Có $K$, hệ số méo; sai số chiếu lại dưới 0,5\,px. \\
+9 & Nhận diện từ camera thật, tối ưu TensorRT. & Có số liệu FPS, độ trễ, tài nguyên. \\
+10 & Ghép camera--LiDAR: tâm khung bao qua $K$ ra góc nhìn, tra khoảng cách LiDAR theo góc đó, đổi sang hệ \code{map}; bỏ qua lớp vật động như người. & Ước lượng được khoảng cách và vị trí vật thể trên bản đồ. \\
+11 & Đánh giá tổng thể, demo cuối kỳ. & Bảng tỷ lệ thành công, sai số, video thực tế. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phân công dự kiến}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.2cm} L}
+\toprule
+\textbf{Thành viên} & \textbf{Phần việc chính} \\
+\midrule
+Minh Thư   & Phần cứng, kết nối thiết bị, động cơ, thu dữ liệu thực tế. \\
+Đức Danh   & SLAM, odometry, hệ tọa độ, bản đồ phòng thật. \\
+Thanh Trúc & Định vị, Nav2, điều hướng, kiểm thử đến đích và tránh vật cản. \\
+Như Thúy   & Camera, YOLO, tối ưu mô hình, ghép camera--LiDAR. \\
+Cả nhóm    & Tích hợp, thử nghiệm, quay video, hoàn thiện báo cáo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Video demo giữa kỳ} thể hiện: robot được điều khiển trong Webots, bản đồ trên RViz, gửi điểm đích và robot tự đến đích, kết quả nhận diện camera, và JetBot thật tự di chuyển để dựng bản đồ phòng. \bosung{Bổ sung liên kết video demo.}
+
+Tóm lại, nhóm đã nắm được bài toán, triển khai đủ pipeline trong mô phỏng với kết quả kiểm chứng được, và trên JetBot thật đã điều khiển được động cơ qua ROS, dựng và lưu được bản đồ phòng bằng LiDAR. Phần còn lại cho cuối kỳ là odometry từ LiDAR, bản đồ khép kín toàn phòng, điều hướng Nav2 và nhận diện trên robot thật.
+
+% =====================================================================
+\renewcommand{\refname}{Tài liệu tham khảo}
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+
+\bibitem{yolov8}
+Ultralytics, \textit{YOLOv8 -- Tài liệu chính thức}.
+\url{https://docs.ultralytics.com/models/yolov8/}
+
+\bibitem{slamtoolbox}
+ROS Index, \textit{SLAM Toolbox}.
+\url{https://index.ros.org/p/slam_toolbox/}
+
+\bibitem{nav2}
+Nav2, \textit{Navigation Plugins}.
+\url{https://docs.nav2.org/plugins/index.html}
+
+\bibitem{uitdetai}
+Học phần CS532, \textit{Danh sách đề tài: Bản đồ, định vị, điều hướng (LiDAR + camera) trên JetBot}, AI Club UIT.
+
+\bibitem{uitvisual}
+AI Club UIT, \textit{Tái dựng bản đồ bằng camera -- Visual Mapping và 3D Reconstruction cho robot}, tài liệu học phần, cập nhật 19/11/2026.
+\url{https://aiclub.uit.edu.vn/itcourses/\#t/Hardware\%20\%26\%20IoT/55}
+
+\bibitem{waveshare} Waveshare, \textit{JetBot AI Kit -- Wiki}, \url{https://www.waveshare.com/wiki/JetBot_AI_Kit}.
+
+\bibitem{github}
+Mã nguồn, ảnh, log và video thực nghiệm của nhóm.
+\bosung{Bổ sung URL GitHub, commit và thư mục minh chứng.}
+
+\end{thebibliography}
+
+\end{document}

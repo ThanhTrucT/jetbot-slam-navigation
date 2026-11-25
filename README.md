@@ -4,14 +4,15 @@
 
 Người dùng quan sát bản đồ, chọn đích trên RViz, để robot tìm đường và tránh vật cản; đồng thời xem kết quả nhận diện từ camera. Repository tập hợp source mô phỏng và tài nguyên để tiếp tục triển khai trên JetBot thật trong phòng học.
 
-> **Trạng thái giữa kỳ ([ngày nộp báo cáo]):** nhóm đã chạy toàn bộ pipeline trong Webots (SLAM, AMCL + Nav2, YOLO). JetBot thật đã SSH và đọc LiDAR; odometry thật, bản đồ SLAM phòng thật và demo tích hợp thực tế chưa được xác nhận đầy đủ. Đây chưa phải bộ cài chạy ngay cho mọi JetBot.
+> **Trạng thái giữa kỳ:** nhóm đã chạy toàn bộ pipeline trong Webots (SLAM, AMCL + Nav2, YOLO). Trên JetBot thật (ROS 1 Melodic): đã chạy LiDAR RPLIDAR C1, điều khiển động cơ qua `/cmd_vel`, robot tự di chuyển để dựng và lưu bản đồ phòng bằng `hector_slam` ([`maps/phong_that_v6_1.*`](maps/)). Nav2, YOLO trên robot thật và bản đồ khép kín toàn phòng học thuộc giai đoạn cuối kỳ.
 >
 > Phiên bản dùng cho báo cáo giữa kỳ được gắn tag [`giua-ky`](https://github.com/ThanhTrucT/jetbot-slam-navigation/tree/giua-ky).
 
 | Tài liệu | Liên kết |
 |---|---|
 | Báo cáo giữa kỳ (PDF) | [`docs/bao_cao_giua_ky.pdf`](docs/bao_cao_giua_ky.pdf) |
-| Bàn giao JetBot thật | [`docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf`](docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf) |
+| JetBot thật | [`real_robot/`](real_robot/) |
+| Dữ liệu rosbag (LiDAR thật) | [Bổ sung link Google Drive] |
 | Video demo | [Bổ sung link YouTube/Drive] |
 | Ảnh minh chứng | [`docs/images/`](docs/images/) |
 
@@ -48,9 +49,10 @@ Người dùng quan sát bản đồ, chọn đích trên RViz, để robot tìm
 | Nav2 đi đến đích | Đã thử thành công trong Webots |
 | Né vật cản | Đã thử trong mô phỏng; cần mở rộng tình huống kiểm thử |
 | YOLO đọc ảnh ROS 2 | Đã triển khai và thử |
-| SSH và đọc LiDAR thật | Đã thực hiện theo thông tin bàn giao |
-| Odometry đo chuyển động thật | Chưa xác nhận nguồn và độ chính xác |
-| Bản đồ phòng thật | Cần xác nhận đã lưu SLAM hay mới xem điểm quét |
+| SSH và đọc LiDAR thật | Đã chạy RPLIDAR C1 (`real_robot/rplidar_c1_compat.launch`) |
+| Động cơ robot thật | Node `/cmd_vel` có giới hạn tốc độ và tự dừng ([`real_robot/cs532_slam/motor/`](real_robot/cs532_slam/motor/)) |
+| Odometry đo chuyển động thật | Không có encoder; hiện dùng so khớp scan của `hector_slam`, cuối kỳ dùng `rf2o` |
+| Bản đồ phòng thật | Đã lưu `maps/phong_that_v6_1.*` (dựng tự động, chưa khép kín toàn phòng) |
 | Nav2 + YOLO trên thiết bị thật | Chưa nghiệm thu |
 | Gắn nhãn vật thể lên bản đồ | Chưa triển khai |
 
@@ -106,15 +108,17 @@ Driver hiện tại lấy vị trí và hướng từ **Webots Supervisor**, quy
 ├── compat/                   # bản vá chọn IP Windows cho WSL2 (nếu dùng)
 ├── docs/
 │   ├── bao_cao_giua_ky.pdf
-│   ├── Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf
-│   └── images/               # ảnh RViz, Webots, YOLO, LiDAR thật
-├── real_robot/               # lệnh/launch cho JetBot thật (LiDAR, motor)
+│   ├── images/               # ảnh RViz, Webots, YOLO, LiDAR thật
+│   └── report/               # mã nguồn LaTeX của báo cáo
+├── real_robot/               # JetBot thật: launch LiDAR, hướng dẫn quét
+│   └── cs532_slam/           # mã ROS 1 trên robot: động cơ, hector_slam, dựng bản đồ tự động
 ├── config/
 │   ├── jetbot_nav2.yaml
 │   └── jetbot_nav2.rviz
 ├── maps/
 │   ├── jetbot_room_pose_test.yaml
-│   └── jetbot_room_pose_test.pgm
+│   ├── jetbot_room_pose_test.pgm
+│   └── phong_that_v6_1.yaml/.pgm   # bản đồ phòng thật
 ├── models/
 │   └── yolov8n.pt
 ├── src/
@@ -511,12 +515,13 @@ ros2 run tf2_ros tf2_echo odom base_link
 
 Thay `/odom` nếu tên topic khác. Có topic chưa đủ; phải biết nguồn dữ liệu. Tích phân lệnh chạy bánh có thể báo robot di chuyển ngay cả khi bánh trượt hoặc bị kẹt.
 
-Chi tiết phần cứng và các bước đã làm trên JetBot thật: xem [`docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf`](docs/Ban_giao_JetBot_thuc_te_va_phong_hoc.pdf) và thư mục [`real_robot/`](real_robot/).
+Chi tiết phần cứng và các bước đã làm trên JetBot thật: xem thư mục [`real_robot/`](real_robot/).
 
 ### Phần chưa hoàn thiện
 
-- Driver phần cứng thật và odometry chưa được xác nhận trong repo.
-- Bản đồ thật và demo tích hợp chưa nghiệm thu.
+- Odometry từ LiDAR (`rf2o`) và môi trường ROS 2 trên robot chưa có.
+- Bản đồ thật mới phủ các lối đi robot qua; chưa khép kín toàn phòng, chưa đo sai số.
+- Nav2 và YOLO trên robot thật chưa nghiệm thu.
 - Chưa hiệu chỉnh/ghép camera–LiDAR để lấy khoảng cách từng vật thể.
 - Chưa có bản đồ ngữ nghĩa.
 - Chưa có số liệu tổng hợp về tỷ lệ đến đích, sai số và độ chính xác nhận diện.
