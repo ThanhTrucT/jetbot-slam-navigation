@@ -12,8 +12,8 @@ Người dùng quan sát bản đồ, chọn đích trên RViz, để robot tìm
 |---|---|
 | Báo cáo giữa kỳ (PDF) | [`docs/bao_cao_giua_ky.pdf`](docs/bao_cao_giua_ky.pdf) |
 | JetBot thật | [`real_robot/`](real_robot/) |
-| Dữ liệu rosbag (LiDAR thật) | [Bổ sung link Google Drive] |
-| Video demo | [Bổ sung link YouTube/Drive] |
+| Dữ liệu rosbag (LiDAR thật) | [https://drive.google.com/drive/folders/1ydMcQn2c-S_P7l3YghwFz-qa039wypeu] |
+| Video demo | [https://drive.google.com/drive/u/0/folders/1g5tZQ-I6Wn311RvZIjquIVtFrjLsLBY1] |
 | Ảnh minh chứng | [`docs/images/`](docs/images/) |
 
 ## Mục lục
