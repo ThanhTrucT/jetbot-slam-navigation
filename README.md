@@ -12,9 +12,16 @@ Người dùng quan sát bản đồ, chọn đích trên RViz, để robot tìm
 |---|---|
 | Báo cáo giữa kỳ (PDF) | [`docs/bao_cao_giua_ky.pdf`](docs/bao_cao_giua_ky.pdf) |
 | JetBot thật | [`real_robot/`](real_robot/) |
-| Dữ liệu rosbag (LiDAR thật) | [Bổ sung link Google Drive] |
-| Video demo | [Bổ sung link YouTube/Drive] |
+| Dữ liệu rosbag (LiDAR thật) | [Google Drive](https://drive.google.com/drive/folders/1ydMcQn2c-S_P7l3YghwFz-qa039wypeu) |
+| Video demo | [Google Drive](https://drive.google.com/drive/folders/1g5tZQ-I6Wn311RvZIjquIVtFrjLsLBY1) |
 | Ảnh minh chứng | [`docs/images/`](docs/images/) |
+
+<p align="center">
+  <img src="docs/images/jetbot_that.jpg" alt="JetBot thật với RPLIDAR C1" width="320">
+  <img src="docs/images/ban_do_that.png" alt="Bản đồ phòng thật dựng bằng hector_slam" width="320">
+  <br>
+  <em>JetBot thật (RPLIDAR C1, Jetson Nano, camera CSI) và bản đồ phòng thật do robot tự dựng</em>
+</p>
 
 ## Mục lục
 

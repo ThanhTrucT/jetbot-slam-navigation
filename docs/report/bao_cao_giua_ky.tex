@@ -298,7 +298,7 @@ Tối ưu mô hình, đánh giá  & Chưa thực hiện. & Kế hoạch \\
 \end{tabularx}
 \end{table}
 
-Mã nguồn được tổ chức theo các thư mục \code{config/}, \code{maps/}, \code{models/}, \code{src/}, \code{tools/}, gồm các node \code{jetbot\_driver.py}, \code{jetbot\_obstacle\_avoidance\_ros.py}, \code{jetbot\_yolo\_ros.py}, các file launch \code{simulation.launch.py}, \code{mapping.launch.py} và cấu hình \code{jetbot\_nav2.yaml}, \code{jetbot\_nav2.rviz}. \bosung{Bổ sung đường dẫn GitHub và commit dùng trong báo cáo.}
+Mã nguồn được tổ chức theo các thư mục \code{config/}, \code{maps/}, \code{models/}, \code{src/}, \code{tools/}, gồm các node \code{jetbot\_driver.py}, \code{jetbot\_obstacle\_avoidance\_ros.py}, \code{jetbot\_yolo\_ros.py}, các file launch \code{simulation.launch.py}, \code{mapping.launch.py} và cấu hình \code{jetbot\_nav2.yaml}, \code{jetbot\_nav2.rviz}. Mã chạy trên JetBot thật (ROS~1) nằm trong \code{real\_robot/}, bản đồ phòng thật trong \code{maps/}. Toàn bộ mã nguồn công khai tại \url{https://github.com/ThanhTrucT/jetbot-slam-navigation}; kết quả trong báo cáo ứng với commit \code{6721334}~\cite{github}.
 
 % =====================================================================
 \section{Kết quả thực nghiệm hiện tại}
@@ -333,7 +333,16 @@ Tải khi chạy LiDAR & RAM dùng khoảng 0{,}93/3{,}96\,GB, chưa dùng swap;
 \end{tabularx}
 \end{table}
 
-Thông số bộ kit lấy theo tài liệu của Waveshare\cite{waveshare}; các mục phần mềm, cổng thiết bị, địa chỉ I2C, tải hệ thống được đọc trực tiếp trên robot. Model, firmware và hardware revision của LiDAR được đọc khi driver \code{rplidar\_ros} khởi động. Driver bản cũ in tên model là ``A4M1'' (suy từ mã model 0x41), trong khi nhãn thiết bị ghi \code{C1M1-R2}; nhóm xác định đây là RPLIDAR C1 và dùng file launch riêng \code{rplidar\_c1\_compat.launch} (baudrate 460\,800, frame \code{laser}, tần số quét đặt 10\,Hz) với bản \code{rplidar\_ros} mới nhất từ kho của SLAMTEC. Robot dùng INA219 để đo pin, tương ứng bản bo mở rộng mới của kit (bản cũ dùng ADS1115); card WiFi Realtek khác với card Intel AC8265 trong danh sách linh kiện của kit. Tầm đo và tần số quét lấy theo datasheet của SLAMTEC và sẽ được đo lại trên \code{/scan}.
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.55\linewidth}\centering
+  \hinh{jetbot_that.jpg}{jetbot\_that.jpg: ảnh JetBot thật}
+\end{minipage}
+\caption{JetBot thật của nhóm: RPLIDAR C1 gắn trên Jetson Nano, camera CSI phía trước}
+\label{fig:jetbotthat}
+\end{figure}
+
+Hình~\ref{fig:jetbotthat} là robot dùng trong đề tài. Thông số bộ kit lấy theo tài liệu của Waveshare\cite{waveshare}; các mục phần mềm, cổng thiết bị, địa chỉ I2C, tải hệ thống được đọc trực tiếp trên robot. Model, firmware và hardware revision của LiDAR được đọc khi driver \code{rplidar\_ros} khởi động. Driver bản cũ in tên model là ``A4M1'' (suy từ mã model 0x41), trong khi nhãn thiết bị ghi \code{C1M1-R2}; nhóm xác định đây là RPLIDAR C1 và dùng file launch riêng \code{rplidar\_c1\_compat.launch} (baudrate 460\,800, frame \code{laser}, tần số quét đặt 10\,Hz) với bản \code{rplidar\_ros} mới nhất từ kho của SLAMTEC. Robot dùng INA219 để đo pin, tương ứng bản bo mở rộng mới của kit (bản cũ dùng ADS1115); card WiFi Realtek khác với card Intel AC8265 trong danh sách linh kiện của kit. Tầm đo và tần số quét lấy theo datasheet của SLAMTEC và sẽ được đo lại trên \code{/scan}.
 
 \subsection{Kết nối Webots với ROS 2}
 
@@ -345,19 +354,14 @@ Ban đầu controller liên tục chờ kết nối vì WSL2 không truy cập �
 
 \subsection{Dựng và lưu bản đồ}
 
-Nhóm điều khiển JetBot đi quanh phòng để thu dữ liệu cho SLAM Toolbox. Các lần thử đầu xuất hiện chồng nét, đường chéo và vùng nhiễu (Hình~\ref{fig:bando}a); lần thử sau cho đường biên rõ hơn, lưu thành \code{jetbot\_room\_pose\_test.pgm} (khoảng 13~KB) và \code{.yaml} (139~byte) (Hình~\ref{fig:bando}b). Bản đồ đã lưu được dựng với odometry lấy từ pose Webots, nên sai số chuyển động gần như không ảnh hưởng. Hiện tượng chồng nét ở các lần thử đầu có thể do phiên bản driver tích phân vận tốc lệnh, hoặc do TF, đồng bộ thời gian, cấu hình SLAM; cần đối chiếu log từng lần thử để xác định.
+Nhóm điều khiển JetBot đi quanh phòng để thu dữ liệu cho SLAM Toolbox. Các lần thử đầu xuất hiện chồng nét, đường chéo và vùng nhiễu; lần thử sau cho đường biên rõ hơn, lưu thành \code{jetbot\_room\_pose\_test.pgm} (khoảng 13~KB) và \code{.yaml} (139~byte) (Hình~\ref{fig:bando}). Bản đồ đã lưu được dựng với odometry lấy từ pose Webots, nên sai số chuyển động gần như không ảnh hưởng. Hiện tượng chồng nét ở các lần thử đầu có thể do phiên bản driver tích phân vận tốc lệnh, hoặc do TF, đồng bộ thời gian, cấu hình SLAM; cần đối chiếu log từng lần thử để xác định.
 
 \begin{figure}[H]
 \centering
-\begin{subfigure}{0.48\linewidth}\centering
-  \khung{bản đồ lần thử đầu}
-  \caption{Lần thử đầu: chồng nét}
-\end{subfigure}\hfill
-\begin{subfigure}{0.48\linewidth}\centering
-  \khung{bản đồ đã lưu}
-  \caption{Lần thử sau: đã lưu}
-\end{subfigure}
-\caption{Bản đồ phòng mô phỏng qua các lần thử SLAM}
+\begin{minipage}{0.6\linewidth}\centering
+  \hinh{ban_do_da_luu.png}{ban\_do\_da\_luu.png: bản đồ đã lưu}
+\end{minipage}
+\caption{Bản đồ phòng mô phỏng đã lưu (\code{jetbot\_room\_pose\_test})}
 \label{fig:bando}
 \end{figure}
 
@@ -368,11 +372,11 @@ Quy trình: nạp bản đồ $\rightarrow$ khởi chạy AMCL và Nav2 $\righta
 \begin{figure}[H]
 \centering
 \begin{subfigure}{0.48\linewidth}\centering
-  \khung{Webots và RViz khi di chuyển}
+  \hinh{nav2_dang_di.png}{nav2\_dang\_di.png: Webots và RViz khi di chuyển}
   \caption{Robot đang di chuyển}
 \end{subfigure}\hfill
 \begin{subfigure}{0.48\linewidth}\centering
-  \khung{trạng thái reached}
+  \hinh{nav2_reached.png}{nav2\_reached.png: trạng thái reached}
   \caption{Trạng thái \textit{reached}}
 \end{subfigure}
 \caption{Điều hướng đến điểm đích trong mô phỏng}
@@ -386,7 +390,7 @@ Topic camera có kiểu \code{sensor\_msgs/msg/Image}. Node YOLO ban đầu báo
 \begin{figure}[H]
 \centering
 \begin{minipage}{0.6\linewidth}\centering
-  \khung{ảnh camera có khung bao và tên lớp}
+  \hinh{yolo_webots.png}{yolo\_webots.png: ảnh camera có khung bao và tên lớp}
 \end{minipage}
 \caption{Kết quả nhận diện YOLOv8n trên ảnh camera mô phỏng}
 \label{fig:yolo}
@@ -466,14 +470,7 @@ Chưa có số liệu định lượng & Chưa thống kê tỷ lệ thành côn
 
 Nhóm đã kết nối SSH với JetBot, thu thập cấu hình phần cứng và phần mềm của robot (Bảng~\ref{tab:jetbot}), xác định model LiDAR là RPLIDAR C1, và đã quét phòng học bằng LiDAR thật. Mã nguồn đã được tách thành các node và file cấu hình riêng, thuận tiện thay thế phần giao tiếp Webots bằng driver thật.
 
-Ở lần quét đầu, quanh robot xuất hiện một vòng cung bán kính 0{,}3--0{,}5\,m do tia laser chạm vào thân robot. Sau khi điều chỉnh vị trí lắp LiDAR, vòng cung này biến mất, tỉ lệ điểm dưới 1\,m giảm từ khoảng 45\,\% (301/669 điểm hợp lệ) xuống khoảng 16\,\% (111/686) (Hình~\ref{fig:lidarthat}); hai lần quét đặt ở hai vị trí khác nhau nên chỉ so sánh vùng gần robot.
-
-\begin{figure}[H]
-\centering
-\hinh{lidar_truoc_sau.png}{lidar\_truoc\_sau.png: hai lần quét trước và sau khi lắp lại LiDAR}
-\caption{Quét LiDAR thật trước và sau khi điều chỉnh vị trí lắp}
-\label{fig:lidarthat}
-\end{figure}
+Ở lần quét đầu, quanh robot xuất hiện một vòng cung bán kính 0{,}3--0{,}5\,m do tia laser chạm vào thân robot. Sau khi điều chỉnh vị trí lắp LiDAR, vòng cung này biến mất, tỉ lệ điểm dưới 1\,m giảm từ khoảng 45\,\% (301/669 điểm hợp lệ) xuống khoảng 16\,\% (111/686); hai lần quét đặt ở hai vị trí khác nhau nên chỉ so sánh vùng gần robot.
 
 \textbf{Điều khiển động cơ.} Nhóm viết node \code{ros\_cmd\_vel\_bridge\_v3.py} (ROS~1) nhận \code{/cmd\_vel} và điều khiển hai động cơ qua thư viện \code{jetbot} của bộ kit. Để an toàn khi thử, node giới hạn tốc độ ở 0{,}08\,m/s và 0{,}5\,rad/s, chỉ cho đi thẳng hoặc quay tại chỗ (không kết hợp), tự dừng nếu 0{,}25\,s không nhận lệnh mới, và yêu cầu người vận hành xác nhận trước khi cấp điện cho động cơ.
 
@@ -593,7 +590,7 @@ Cả nhóm    & Tích hợp, thử nghiệm, quay video, hoàn thiện báo cáo
 \end{tabularx}
 \end{table}
 
-\textbf{Video demo giữa kỳ} thể hiện: robot được điều khiển trong Webots, bản đồ trên RViz, gửi điểm đích và robot tự đến đích, kết quả nhận diện camera, và JetBot thật tự di chuyển để dựng bản đồ phòng. \bosung{Bổ sung liên kết video demo.}
+\textbf{Video demo giữa kỳ} thể hiện: robot được điều khiển trong Webots, bản đồ trên RViz, gửi điểm đích và robot tự đến đích, kết quả nhận diện camera, và JetBot thật tự di chuyển để dựng bản đồ phòng. Video: \url{https://drive.google.com/drive/folders/1g5tZQ-I6Wn311RvZIjquIVtFrjLsLBY1}; dữ liệu rosbag LiDAR thật: \url{https://drive.google.com/drive/folders/1ydMcQn2c-S_P7l3YghwFz-qa039wypeu}.
 
 Tóm lại, nhóm đã nắm được bài toán, triển khai đủ pipeline trong mô phỏng với kết quả kiểm chứng được, và trên JetBot thật đã điều khiển được động cơ qua ROS, dựng và lưu được bản đồ phòng bằng LiDAR. Phần còn lại cho cuối kỳ là odometry từ LiDAR, bản đồ khép kín toàn phòng, điều hướng Nav2 và nhận diện trên robot thật.
 
@@ -624,8 +621,8 @@ AI Club UIT, \textit{Tái dựng bản đồ bằng camera -- Visual Mapping và
 \bibitem{waveshare} Waveshare, \textit{JetBot AI Kit -- Wiki}, \url{https://www.waveshare.com/wiki/JetBot_AI_Kit}.
 
 \bibitem{github}
-Mã nguồn, ảnh, log và video thực nghiệm của nhóm.
-\bosung{Bổ sung URL GitHub, commit và thư mục minh chứng.}
+Nhóm CS532, \textit{jetbot-slam-navigation}: mã nguồn, bản đồ, ảnh minh chứng (\code{docs/images/}) và mã JetBot thật (\code{real\_robot/}), commit \code{6721334}.
+\url{https://github.com/ThanhTrucT/jetbot-slam-navigation}
 
 \end{thebibliography}
 
